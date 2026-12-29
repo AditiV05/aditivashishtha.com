@@ -102,7 +102,7 @@ export const projects: Project[] = [
     ],
     shot: {
       src: "/shots/documind.webp",
-      alt: "A question answered from an uploaded PDF, with the cited passages and their page numbers listed below",
+      alt: "The DocuMind home screen: a drop zone to upload a PDF of up to 10 MB and 120 pages, with a note that documents are deleted after 30 minutes",
     },
   },
   {
