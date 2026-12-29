@@ -1,5 +1,5 @@
 import { SectionHead, Link } from "@/components/Layout";
-import { CopyEmail, LocalTime } from "@/components/FooterExtras";
+import { CopyEmail, CurrentYear, LocalTime } from "@/components/FooterExtras";
 
 export const EMAIL = "aditi.vashishthaa@gmail.com";
 
@@ -25,7 +25,10 @@ export function SiteFooter() {
         </div>
         <div className="footer-base">
           <span className="footer-meta">
-            <span>© 2026 Aditi Vashishtha</span>
+            <span>
+              © <CurrentYear fallback={new Date().getFullYear()} /> Aditi
+              Vashishtha
+            </span>
             <LocalTime />
           </span>
           <span className="footer-links">

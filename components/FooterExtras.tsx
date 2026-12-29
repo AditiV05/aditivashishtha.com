@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 export function CopyEmail({ email }: { email: string }) {
   const [copied, setCopied] = useState(false);
@@ -58,4 +58,17 @@ export function LocalTime() {
       </span>
     </span>
   );
+}
+
+// The year from the build is a fallback; the visitor's clock replaces it, so
+// the footer never shows last year after a quiet stretch without deploys.
+const noSubscribe = () => () => {};
+
+export function CurrentYear({ fallback }: { fallback: number }) {
+  const year = useSyncExternalStore(
+    noSubscribe,
+    () => new Date().getFullYear(),
+    () => fallback,
+  );
+  return <>{year}</>;
 }
