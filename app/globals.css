@@ -403,7 +403,7 @@
   }
 
   .hero-title {
-    margin-top: 1.75rem;
+    margin-top: 1.5rem;
     font-family: var(--font-display);
     font-weight: 400;
     font-size: clamp(2.6rem, 8vw, 6.4rem);
@@ -657,7 +657,7 @@
     margin-bottom: 0.45rem;
   }
 
-  .example blockquote {
+  .example p {
     font-size: 0.92rem;
     line-height: 1.55;
   }
@@ -1549,50 +1549,6 @@
     color: var(--color-fg-soft);
   }
 
-  /* -- read more -- */
-  .more summary {
-    display: inline-flex;
-    margin-top: 0.9rem;
-    cursor: pointer;
-    list-style: none;
-    font-size: 0.88rem;
-    font-weight: 500;
-    color: var(--color-accent);
-    border-bottom: 1px solid var(--color-line-strong);
-    padding-bottom: 0.1rem;
-    transition:
-      color 160ms ease,
-      border-color 160ms ease;
-  }
-
-  .more summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .more summary:hover {
-    color: var(--color-rose);
-    border-color: var(--color-rose);
-  }
-
-  .more summary:focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  .more .more-close,
-  .more[open] .more-open {
-    display: none;
-  }
-
-  .more[open] .more-close {
-    display: inline;
-  }
-
-  .more[open] summary {
-    order: 2;
-  }
-
   /* -- experience -- */
   .xp {
     display: grid;
@@ -1961,6 +1917,261 @@
 
   .article strong {
     color: var(--color-fg);
+  }
+  /* -- hero: the name sits above the headline, in the display face -- */
+  .hero-name {
+    display: block;
+    margin-bottom: 0.9rem;
+    font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--color-paper);
+  }
+
+  /* -- project cards: problem, decisions, verification -- */
+  .project-kicker {
+    margin-top: 1.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .project-kicker + .project-para {
+    margin-top: 0.45rem;
+  }
+
+  .project-problem {
+    color: var(--color-fg);
+  }
+
+  .decisions {
+    margin-top: 0.6rem;
+    max-width: 40rem;
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .decisions li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .decisions li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 0.45rem;
+    height: 1px;
+    background: var(--color-rose);
+  }
+
+  .verify {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .verify {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .verify-group {
+    border-radius: 14px;
+    padding: 1rem 1.1rem 0.4rem;
+    border: 1px solid var(--color-line);
+  }
+
+  .verify-automated {
+    background: rgb(47 138 85 / 0.06);
+    border-color: rgb(47 138 85 / 0.22);
+  }
+
+  .verify-judgment {
+    background: rgb(165 84 106 / 0.06);
+    border-color: rgb(165 84 106 / 0.24);
+  }
+
+  .verify-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-fg);
+  }
+
+  .verify-title span {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .verify-automated .verify-title span {
+    color: #2f8a55;
+  }
+
+  .verify-judgment .verify-title span {
+    color: var(--color-rose);
+  }
+
+  .verify-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 0.75rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .verify-group dl {
+    margin-top: 0.6rem;
+  }
+
+  .verify-row dt {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--color-fg-soft);
+  }
+
+  .verify-value {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--color-fg);
+    text-align: right;
+  }
+
+  .verify-detail {
+    grid-column: 1 / -1;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--color-fg-soft);
+  }
+
+  /* -- compact project cards -- */
+  .projects-more-label {
+    margin: 3rem 0 1rem;
+  }
+
+  .projects-compact {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .projects-compact {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .projects-compact {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .project-compact {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+  }
+
+  .project-compact .browser {
+    margin: 0.6rem 0.6rem 0;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .project-compact .browser-url {
+    font-size: 0.62rem;
+  }
+
+  .project-compact .shot,
+  .project-compact .shot.shot-wide,
+  .project-compact:hover .shot.shot-wide {
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+  }
+
+  .project-compact .shot.shot-wide {
+    object-position: left center;
+  }
+
+  .compact-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+
+  .project-compact .project-title {
+    margin-top: 0.75rem;
+    font-size: 1.7rem;
+  }
+
+  .project-compact .project-para {
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .compact-metric {
+    margin-top: 0.85rem;
+    padding: 0.6rem 0;
+    border-block: 1px solid var(--color-line);
+    font-size: 0.82rem;
+    color: var(--color-fg-soft);
+  }
+
+  .compact-metric strong {
+    margin-right: 0.3rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--color-fg);
+  }
+
+  .project-compact .decisions {
+    margin-top: 0.85rem;
+  }
+
+  .project-compact .decisions li {
+    font-size: 0.85rem;
+  }
+
+  .project-compact .tags {
+    margin: 1rem 0 0.75rem;
+  }
+
+  .project-compact .caveat {
+    padding: 0.8rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .project-compact .project-links {
+    margin-top: auto;
+    padding-top: 1.1rem;
+  }
+
+  .project-compact .btn {
+    font-size: 0.82rem;
+  }
+
+  .post + .post {
+    margin-top: 1.5rem;
   }
 }
 

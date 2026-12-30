@@ -1,29 +1,33 @@
+type Figure = { label: string; value: string; detail: string };
+
 export type Project = {
   slug: string;
   title: string;
   blurb: string;
   status?: string;
+  /** featured projects get the large card; the rest share a compact row */
+  featured?: boolean;
+  /** what the project is for, in one or two sentences: the card leads with it */
+  problem: string;
+  metric?: { value: string; label: string };
+  /** the technical decisions worth asking about */
+  decisions: string[];
+  /** a11y Agent only: what a re-scan proves versus what needs a person */
+  verification?: { automated: Figure[]; judgment: Figure[] };
   stack: string[];
-  body: string[];
+  /** the one limitation shown for this project, stated once */
   note: { label: string; body: string };
   links: { label: string; href: string }[];
   shot?: { src: string; alt: string; wide?: boolean };
-  metric?: { value: string; label: string };
 };
 
 export const about = {
   heading: "Every project says what it doesn't do.",
   body: "The limitation sits on the card next to the stack, because that is the real state of the thing. A page that only lists what works is describing a good day.",
-  examples: [
-    {
-      source: "a11y Agent",
-      text: "73 to 76% is the share of axe-detected violations of the four targeted types. It is not a claim about the whole page.",
-    },
-    {
-      source: "Familiar",
-      text: "Built as a client-rendered SPA, so shared article links preview blank and Google struggles to index it. Wrong architecture for a publishing platform.",
-    },
-  ],
+  example: {
+    label: "limitation",
+    text: "Every project card has one of these, in the same place, saying what the project doesn't do.",
+  },
   counts: [
     { n: "5", label: "projects, built solo" },
     { n: "4", label: "live in production" },
@@ -52,21 +56,58 @@ export const projects: Project[] = [
     title: "a11y Agent",
     blurb:
       "An accessibility agent that isn't allowed to grade its own homework.",
+    featured: true,
+    problem:
+      "Automated accessibility fixes are easy to apply and hard to trust. A tool that writes a fix and then decides it worked is grading its own homework, so here a fix only counts once axe-core re-scans the page and the violation is gone.",
     metric: {
       value: "73–76%",
-      label: "of axe-detected violations fixed and re-verified, across four live sites",
+      label:
+        "of axe-detected violations of four issue types resolved on four live sites, each confirmed by an axe re-scan",
+    },
+    decisions: [
+      "axe-core owns detection and verification. The model only writes the content of a fix: which heading level, what alt text, which label.",
+      "Contrast is fixed with WCAG maths and no model, as a control case. When it fails, the bug is in the harness, and it caught two of them.",
+      "One retry with the axe error as feedback, then it fails honestly and reports the skip instead of counting it.",
+    ],
+    verification: {
+      automated: [
+        {
+          label: "Tier 1 · headings, contrast",
+          value: "17 / 28",
+          detail: "Re-scan proves the violation is gone.",
+        },
+        {
+          label: "Tier 2 · alt text, labels",
+          value: "17 / 17",
+          detail: "Re-scan proves the attribute exists, not that it's any good.",
+        },
+      ],
+      judgment: [
+        {
+          label: "Tier 3 · alt-text quality",
+          value: "73–87%",
+          detail:
+            "A vision-model judge catches lazy alt text but passed a logo described as a cat. A person still reads it.",
+        },
+        {
+          label: "Skipped · hard contrast cases",
+          value: "flagged",
+          detail:
+            "Light text on a mid-tone background needs a new background, which is a design call, so these are flagged rather than forced.",
+        },
+      ],
     },
     stack: ["Python", "Playwright", "axe-core", "GPT-4o-mini"],
-    body: [
-      "Scans a live page, proposes a context-aware fix for one of four issue types, applies it, re-scans to confirm the violation actually cleared, and retries once with the axe error as feedback before failing honestly.",
-      "The model only makes judgment calls. axe-core owns detection and verification. Deterministic contrast fixes sit in the pipeline as a control case, and they caught two real bugs I would otherwise have shipped.",
-    ],
     note: {
-      label: "denominator",
-      body: "73 to 76% is the share of axe-detected violations of the four supported types, across four live sites. Light text on a mid-tone background can't be fixed by changing text colour alone, so those get skipped rather than quietly counted as passes.",
+      label: "scope",
+      body: "Fixes patch the rendered page, so they map cleanly to a source change only on static or server-rendered sites. It suggests diffs and never writes to a live site.",
     },
     links: [
       { label: "GitHub", href: "https://github.com/AditiV05/a11y-agent" },
+      {
+        label: "Read the case study →",
+        href: "/writing/a11y-agent-verification",
+      },
     ],
     shot: {
       src: "/shots/a11y-agent-2.webp",
@@ -78,18 +119,22 @@ export const projects: Project[] = [
     title: "DocuMind",
     blurb: "Document Q&A that has to survive two retrievers before it answers.",
     status: "live",
+    featured: true,
+    problem:
+      "Ask a question about a PDF and get an answer you can check: every answer cites the passages and page numbers it came from.",
     metric: {
       value: "27 / 27",
       label: "top-1 recall on a hand-labelled eval, tied with plain vector search",
     },
-    stack: ["Next.js", "FastAPI", "Postgres + pgvector", "Langfuse"],
-    body: [
-      "Postgres full-text search and pgvector run side by side, and reciprocal rank fusion merges the two rankings. A passage has to place well on keyword match and on semantic similarity before it gets cited.",
-      "The unglamorous half: PDFs are byte-validated before parsing, requests are rate limited per IP, there's a global daily cost cap so a bad day can't become a bad bill, and uploads delete themselves after thirty minutes.",
+    decisions: [
+      "Postgres full-text search and pgvector run side by side, and reciprocal rank fusion merges the two rankings before anything is cited.",
+      "Built a 27-question eval with gold labels before trusting the design. Hybrid tied plain vector search, and the write-up says so.",
+      "PDFs are byte-validated before parsing, and the API runs behind per-IP rate limits and a global daily cost cap.",
     ],
+    stack: ["Next.js", "FastAPI", "Postgres + pgvector", "Langfuse"],
     note: {
       label: "trade-off",
-      body: "Nothing is saved. One document at a time, no scanned PDFs, 120 page ceiling. Answers come from retrieved passages rather than the whole file, so it finds things better than it summarises them.",
+      body: "Nothing is saved: one document at a time, no scanned PDFs, a 120 page ceiling. Answers come from retrieved passages, so it finds things better than it summarises them.",
     },
     links: [
       { label: "Live", href: "https://documind-web-mu.vercel.app" },
@@ -101,8 +146,8 @@ export const projects: Project[] = [
       },
     ],
     shot: {
-      src: "/shots/documind.webp",
-      alt: "The DocuMind home screen: a drop zone to upload a PDF of up to 10 MB and 120 pages, with a note that documents are deleted after 30 minutes",
+      src: "/shots/documind-answer.webp",
+      alt: "A question answered from an uploaded PDF, with the cited passages and their page numbers listed below",
     },
   },
   {
@@ -110,22 +155,16 @@ export const projects: Project[] = [
     title: "Familiar",
     blurb: "A publishing platform with the boring parts done properly.",
     status: "live",
-    stack: [
-      "React",
-      "Vite",
-      "Node",
-      "Express",
-      "MongoDB",
-      "JWT",
-      "Google OAuth",
+    problem:
+      "A full publishing platform: rich-text editor, infinite feed, threaded comments, likes, bookmarks, follows and notifications.",
+    decisions: [
+      "JWT sessions, Google OAuth with account linking, and single-use expiring tokens for verification and password reset.",
+      "Notifications are isolated, so one failing never breaks the like or comment that triggered it.",
     ],
-    body: [
-      "Rich-text editor, infinite feed, threaded comments, likes, bookmarks, follows and in-app notifications. Frontend, backend and deployment, all mine.",
-      "The auth surface is the part I'd point at: JWT sessions, Google OAuth with account linking, and single-use expiring tokens for email verification and password reset. Notifications are isolated on purpose, so one failing never breaks the like or comment that triggered it.",
-    ],
+    stack: ["React", "Node", "Express", "MongoDB", "JWT", "Google OAuth"],
     note: {
       label: "would change",
-      body: "Built as a client-rendered SPA, so shared article links preview blank and Google struggles to index it. Wrong architecture for a publishing platform. Server rendered next time.",
+      body: "Client-rendered, so shared links preview blank and search engines struggle. Server rendered next time.",
     },
     links: [
       { label: "Live", href: "https://familiar-blog.vercel.app" },
@@ -141,18 +180,20 @@ export const projects: Project[] = [
     title: "Café Scrapbook",
     blurb: "Cafe discovery for Jaipur, ranked so new places can't game it.",
     status: "live",
+    problem:
+      "Finding a good café in Jaipur without a new place with four five-star reviews outranking one with two hundred good ones.",
     metric: {
       value: "45",
       label: "Jaipur cafés, ranked from 44,717 reviews",
     },
-    stack: ["React 19", "Vite", "Tailwind", "GPT-4o-mini", "Gemini fallback"],
-    body: [
-      "45 Jaipur cafes drawn from a public Zomato dataset, with natural language search. GPT-4o-mini parses the query, Gemini takes over when it doesn't.",
-      "Ranking is a Bayesian weighted score rather than a raw average, so a cafe with four five-star reviews doesn't outrank one with two hundred good ones. Hand-built scrapbook interface, designed and deployed solo.",
+    decisions: [
+      "A Bayesian weighted score instead of a raw average.",
+      "Natural-language search: GPT-4o-mini parses the query, and Gemini takes over when it fails.",
     ],
+    stack: ["React 19", "Tailwind", "GPT-4o-mini", "Gemini"],
     note: {
-      label: "two vintages",
-      body: "All Zomato, but through two doors. 40 rows from a Kaggle dump, 5 transcribed from live pages much later. Same source, different timestamps, both frozen on arrival. The list isn't wrong, it just gets quietly incomplete.",
+      label: "data",
+      body: "A frozen Zomato snapshot from two dates, so the list slowly goes out of date.",
     },
     links: [
       { label: "Live", href: "https://cafe-scrapbook.vercel.app" },
@@ -168,13 +209,15 @@ export const projects: Project[] = [
     title: "ASCI 2026",
     blurb: "The official site for an international academic conference.",
     status: "live",
-    stack: ["React", "Vite", "React Router", "AOS", "Swiper"],
-    body: [
-      "Multi-page site for a conference at Manipal University Jaipur, with scroll-triggered animations and responsive carousels, serving attendees and organisers.",
+    problem:
+      "The official multi-page site for an international conference at Manipal University Jaipur, used by attendees and organisers.",
+    decisions: [
+      "Five sections with client-side routing, scroll-triggered animations and responsive carousels.",
     ],
+    stack: ["React", "React Router", "AOS", "Swiper"],
     note: {
       label: "cost",
-      body: "Content is hardcoded, no CMS. Every new speaker or moved date is a code edit and a redeploy, which only works while someone technical is attached to the project.",
+      body: "Content is hardcoded with no CMS, so every new speaker or moved date needs a developer.",
     },
     links: [
       { label: "asciconference.in", href: "https://asciconference.in" },
@@ -240,8 +283,23 @@ export const writing: {
   date: string;
   title: string;
   blurb: string;
+  resultsLabel?: string;
   results?: { label: string; value: number; lead?: boolean }[];
 }[] = [
+  {
+    slug: "a11y-agent-verification",
+    href: "/writing/a11y-agent-verification",
+    date: "December 2026",
+    title: "My accessibility agent isn't allowed to grade its own homework.",
+    blurb:
+      "How a11y Agent verifies its fixes in three tiers, what a green re-scan does and doesn't prove, and the higher score I threw away.",
+    resultsLabel: "verification tier · 23 july run",
+    results: [
+      { label: "1 · proven", value: 61 },
+      { label: "2 · present", value: 100 },
+      { label: "3 · judged", value: 73, lead: true },
+    ],
+  },
   {
     slug: "hybrid-retrieval-eval",
     href: "/writing/hybrid-retrieval-eval",
@@ -249,6 +307,7 @@ export const writing: {
     title: "I built hybrid retrieval, then measured it. It tied.",
     blurb:
       "A 27-question eval where hybrid search tied with plain vector search, and why the test set was the problem.",
+    resultsLabel: "top-1 recall · 27 questions",
     results: [
       { label: "keyword only", value: 48 },
       { label: "vector only", value: 100 },
@@ -259,5 +318,5 @@ export const writing: {
 
 export const writingNote = {
   label: "caveat",
-  body: "One post. I write these up when a measurement contradicts what I expected, which so far has happened once.",
+  body: "I write these up when a measurement disagrees with what I expected. So far, twice.",
 };
