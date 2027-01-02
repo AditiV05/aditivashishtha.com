@@ -6,7 +6,7 @@ import {
   writing,
   writingNote,
 } from "@/content/site";
-import { ProjectCard } from "@/components/ProjectCard";
+import { ProjectCard, CompactProjectCard } from "@/components/ProjectCard";
 import { HeroReveal } from "@/components/HeroReveal";
 import { HelloCycle } from "@/components/HelloCycle";
 import { ToolkitPills } from "@/components/ToolkitPills";
@@ -34,7 +34,10 @@ export default function Home() {
             </p>
 
             <h1 className="hero-title">
-              <span className="sr-only">Aditi Vashishtha. </span>
+              <span className="hero-name" data-reveal="eyebrow">
+                Aditi Vashishtha
+                <span className="sr-only">. </span>
+              </span>
               <span className="line">
                 <span data-reveal="line">I build full-stack</span>
               </span>
@@ -120,15 +123,13 @@ export default function Home() {
               <p className="kicker">how I show work</p>
               <p className="tile-lede">{about.body}</p>
               <div className="examples">
-                {about.examples.map((ex) => (
-                  <figure className="example" key={ex.source}>
-                    <figcaption className="example-src">
-                      <span className="caveat-dot" aria-hidden="true" />
-                      {ex.source}
-                    </figcaption>
-                    <blockquote>{ex.text}</blockquote>
-                  </figure>
-                ))}
+                <figure className="example">
+                  <figcaption className="example-src">
+                    <span className="caveat-dot" aria-hidden="true" />
+                    {about.example.label}
+                  </figcaption>
+                  <p>{about.example.text}</p>
+                </figure>
               </div>
             </div>
 
@@ -185,9 +186,23 @@ export default function Home() {
             title="Five projects. Built solo, architecture through deploy."
           />
           <div className="projects">
-            {projects.map((p, i) => (
-              <ProjectCard key={p.slug} project={p} index={i} />
-            ))}
+            {projects
+              .filter((p) => p.featured)
+              .map((p, i) => (
+                <ProjectCard key={p.slug} project={p} index={i} />
+              ))}
+          </div>
+          <p className="kicker projects-more-label reveal">also built</p>
+          <div className="projects-compact">
+            {projects
+              .filter((p) => !p.featured)
+              .map((p, i, rest) => (
+                <CompactProjectCard
+                  key={p.slug}
+                  project={p}
+                  index={projects.length - rest.length + i}
+                />
+              ))}
           </div>
         </section>
 
@@ -209,8 +224,8 @@ export default function Home() {
                 </span>
               </div>
               {w.results && (
-                <div className="bars" aria-label="Top-1 recall by retrieval mode">
-                  <p className="kicker">top-1 recall · 27 questions</p>
+                <div className="bars" aria-label={w.resultsLabel}>
+                  <p className="kicker">{w.resultsLabel}</p>
                   {w.results.map((r) => (
                     <div
                       key={r.label}
